@@ -1,5 +1,4 @@
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream:code/hhstruc bargraph.do
+
 /*
 
 This do file creates a bar graph
@@ -14,11 +13,7 @@ in both cases we look at the entire sample
 
 */
 
-cd "/Users/bipasabanerjee/Documents/GitHub/health-household-structure"
-=======
->>>>>>> Stashed changes:code/20_figure 1 change in hhstructure.do
-=======
->>>>>>> Stashed changes
+
 use $all_nfhs_ir, clear
 
 preserve

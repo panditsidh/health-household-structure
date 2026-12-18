@@ -1,8 +1,8 @@
 
-cd "/Users/bipasabanerjee/Documents/GitHub/health-household-structure"
-do "code/11_gen hhstruc.do"
+// cd "/Users/bipasabanerjee/Documents/GitHub/health-household-structure"
+do "code/11_helper determine household structure.do"
 
-do "code/12_state district match.do"
+do "code/12_helper harmonize state variable across survey rounds.do"
 
 
 
@@ -246,15 +246,56 @@ egen wealth_group = group(finished_floor finished_wall finished_roof ///
                          electricity owns_radio owns_tv owns_fridge ///
                          owns_bike owns_car latrine)
 
+*******************************************************
+* SURVEY-SPECIFIC WEALTH PCA
+*******************************************************
+
+local wealthvars finished_floor finished_wall finished_roof ///
+    electricity owns_radio owns_tv owns_fridge motorcycle ///
+    owns_bike owns_car latrine
+
+gen wealth_z_survey = .
+
+* NFHS-3
+pca `wealthvars' [aw=v005] if round==3
+predict wealth_pca3 if e(sample)
+
+sum wealth_pca3 [aw=v005] if round==3
+replace wealth_z_survey = (wealth_pca3-r(mean))/r(sd) if round==3
+
+
+* NFHS-5
+pca `wealthvars' [aw=v005] if round==5
+predict wealth_pca5 if e(sample)
+
+sum wealth_pca5 [aw=v005] if round==5
+replace wealth_z_survey = (wealth_pca5-r(mean))/r(sd) if round==5
+
+
+*******************************************************
+* POOLED WEALTH PCA
+*******************************************************
+
+pca `wealthvars' [aw=v005] if inlist(round,3,5)
+predict wealth_pca_pooled if e(sample)
+
+sum wealth_pca_pooled [aw=v005] if inlist(round,3,5)
+gen wealth_z_pooled = ///
+    (wealth_pca_pooled-r(mean))/r(sd) if inlist(round,3,5)						
+
 						 
 *==============================================================*
 * 12. Other variables
 *==============================================================*
 
 	
+* bord_01 is the birth order of the most recent birth
+* if most recent birth is the first, bord_01==1 
+
 
 gen parity = bord_01
-replace parity = 4 if bord_01>4
+replace parity=0 if missing(bord_01)
+replace parity = 4 if bord_01>4 & !missing(bord_01)
 
 tab parity, gen(parity)
 
